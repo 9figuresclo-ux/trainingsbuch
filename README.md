@@ -1,0 +1,87 @@
+# Trainingsbuch – Smart Gym Tracker
+
+Kostenlose Web-App (PWA) zum Installieren auf dem Handy. Damit trackst du Sätze, Gewichte und Cardio. Ein smarter Coach sagt dir, wann du steigern sollst, erkennt Plateaus und empfiehlt Deload-Wochen. Dazu kommen Rekorde, Serien, Abzeichen und optional Freunde mit Rangliste und Feed.
+
+## Was die App kann
+
+| Bereich | Funktionen |
+|---|---|
+| **Heute** | Trainingstag wählen, kg × Wdh pro Satz eintragen, Gefühl (leicht/passt/hart). Vorschläge fürs Gewicht stehen grau im Feld oder werden per Knopfdruck eingetragen. Cardio mit Minuten, km und Stufe. |
+| **Coach** | Wochenreport, Plateau-Erkennung, Deload-Empfehlung und -Modus, Muskel-Check (jeder Muskel 2×/Woche?), Abzeichen. KI-Analyse kostenlos über Claude/ChatGPT oder eingebaut über Gemini. |
+| **Fortschritt** | Volumen pro Woche, Verlauf pro Übung (geschätztes 1RM, Wdh oder Cardio-Minuten), Übersicht aller Übungen in %, Verlauf zum Bearbeiten und Löschen. |
+| **Plan** | Bewährte Vorlagen (2–6 Tage) mit Assistent, Ugurs 5-Tage-Plan, Editor mit über 50 Übungen und eigenen Übungen, Plan als Link teilen. |
+| **Freunde** | Konto, Sync zwischen Geräten, Freundescode bzw. Einladungslink, Wochen-Rangliste, Feed (optional, siehe Schritt 3). |
+
+**So steigert der Coach:**
+- **Kraft:** Erreichst du in einem Satz das obere Ende des Wdh-Bereichs, schlägt er dort beim nächsten Mal +2,5 kg vor (bei Kurzhanteln +1–2 kg, bei Beinpresse, Hip Thrust & Co. +5 kg; pro Übung im Plan-Editor einstellbar). Hast du „leicht“ markiert, verdoppelt sich der Schritt. Liegst du zweimal unter dem Bereich, schlägt er ~10 % weniger vor.
+- **Cardio:** Die Dauer steigt um +10 % pro Einheit (bei „leicht“ +20 %), bis die Zieldauer erreicht ist. Danach steigt die Intensität (Stufe, Steigung, km/h). Bei „hart“ bleibt alles gleich.
+- **Plateau:** In den letzten 3 Einheiten kein neuer Bestwert.
+- **Deload:** Wird empfohlen nach 8 Wochen am Stück, oder ab 5 Wochen mit mehreren Plateaus, oder wenn viele Übungen sich hart anfühlen. Im Deload-Modus gibt es weniger Sätze und ~10 % weniger Gewicht.
+
+Ohne weitere Einrichtung läuft alles **offline auf dem Handy**, ohne Login. Freunde und KI sind optional.
+
+---
+
+## Schritt 1 – App kostenlos veröffentlichen (GitHub Pages, ca. 5 Minuten)
+
+1. Auf github.com ein **neues öffentliches Repository** anlegen, z. B. `trainingsbuch`. Kostenloses GitHub Pages braucht ein öffentliches Repo.
+2. Den Inhalt dieses Ordners hochladen: **Add file → Upload files**, alle Dateien und Ordner hineinziehen und **Commit**.
+3. **Settings → Pages → Build and deployment → Source: „Deploy from a branch“**, Branch `main`, Ordner `/ (root)` wählen und **Save**.
+4. Nach 1–2 Minuten ist die App erreichbar unter `https://DEIN-NAME.github.io/trainingsbuch/`.
+
+## Schritt 2 – Auf dem Handy installieren
+
+- **iPhone:** Den Link in **Safari** öffnen, auf **Teilen** (Quadrat mit Pfeil) tippen und **Zum Home-Bildschirm** wählen.
+- **Android:** Den Link in **Chrome** öffnen und den Banner **„Installieren“** antippen. Alternativ Menü ⋮ → **App installieren**.
+
+Danach startet die App mit eigenem Icon im Vollbild und funktioniert auch offline.
+**Freunde einladen ohne Konto:** Einfach den Link schicken. Jeder trackt dann auf seinem eigenen Handy. Pläne lassen sich über **Plan → Teilen** als Link weitergeben.
+
+---
+
+## Schritt 3 – Freunde-Funktion aktivieren (optional, kostenlos, ca. 10 Minuten)
+
+Dafür brauchst du ein kostenloses Konto bei [supabase.com](https://supabase.com). Supabase stellt die Datenbank und die Logins bereit.
+
+1. **New project** anlegen, Region **Central EU (Frankfurt)** wählen und ein Datenbank-Passwort vergeben (gut aufbewahren).
+2. Links **SQL Editor → New query** öffnen, den kompletten Inhalt von `supabase/schema.sql` einfügen und **Run** klicken.
+3. **Authentication → URL Configuration:** Als **Site URL** deine App-Adresse eintragen, z. B. `https://DEIN-NAME.github.io/trainingsbuch/`.
+4. Optional, für einfacheren Start: **Authentication → Sign In / Providers → Email**, dort **„Confirm email“** ausschalten. Sonst muss jeder zuerst einen Bestätigungslink anklicken. Der kostenlose E-Mail-Versand von Supabase ist stark begrenzt.
+5. **Project Settings → API:** `Project URL` und den **`anon` `public`** Key kopieren.
+6. Beide Werte in `config.js` eintragen und die Datei auf GitHub aktualisieren:
+   ```js
+   SUPABASE_URL: 'https://xxxx.supabase.co',
+   SUPABASE_ANON_KEY: 'eyJ...',
+   ```
+   Der anon-Key darf öffentlich sein. Die Daten schützen die Regeln in der Datenbank (Row Level Security): Jeder sieht nur seine eigenen Daten. Freunde sehen nur Feed und Rangliste, nie deine kompletten Trainingsdaten.
+7. In der App unter **Freunde** registrieren. Mit **Freunde einladen** verschickst du einen Link, über den Freunde nach dem Anmelden automatisch mit dir verbunden werden.
+
+**Limits des kostenlosen Plans:** 500 MB Datenbank und 50.000 aktive Nutzer pro Monat. Das reicht locker. Ein kostenloses Projekt **pausiert nach einer Woche ohne Aktivität**. Supabase warnt vorher per E-Mail, und reaktivieren geht mit einem Klick im Dashboard. Solange ihr regelmäßig trainiert, passiert das nicht. Pro Konto gibt es maximal **2 aktive kostenlose Projekte**.
+
+---
+
+## Schritt 4 – Eingebauten KI-Coach aktivieren (optional)
+
+Ohne diesen Schritt gibt es den KI-Coach trotzdem kostenlos: Im Coach-Tab kopiert **„Mit Claude/ChatGPT besprechen“** eine fertige Analyse in den Chat.
+
+Für die eingebaute Analyse direkt in der App:
+1. Unter [aistudio.google.com](https://aistudio.google.com) einen **Gemini-API-Key** erstellen. Das kostenlose Kontingent reicht, eine Kreditkarte ist nicht nötig.
+2. Supabase → **Edge Functions → Deploy a new function → Via Editor**, Name `coach`, den Inhalt von `supabase/functions/coach/index.ts` einfügen und **Deploy** klicken.
+3. **Edge Functions → Secrets:** `GEMINI_API_KEY` = dein Key. Optional `AI_DAILY_LIMIT` (Standard 5 Analysen pro Person und Tag) und `GEMINI_MODEL` (Standard `gemini-flash-latest`).
+4. In `config.js` `AI_COACH: true` setzen und die Datei hochladen.
+
+Hinweis: Im kostenlosen Gemini-Kontingent darf Google die Anfragen zur Verbesserung seiner Produkte nutzen. Die App schickt nur Trainingsdaten (Übungen, kg, Wdh, Cardio), keine Namen oder E-Mails. Der API-Key bleibt auf dem Server und ist nie im Browser sichtbar.
+
+---
+
+## Updates veröffentlichen
+Dateien auf GitHub ersetzen und in `sw.js` die `VERSION` hochzählen, z. B. `tb-1.0.1`. Die App zeigt dann „Update verfügbar“.
+
+## Datenschutz
+- Ohne Konto bleiben alle Daten nur auf dem Handy. Mach ab und zu ein Backup (Zahnrad → Backup herunterladen).
+- Mit Konto liegen die Daten in deinem Supabase-Projekt in Frankfurt.
+- Für einen privaten Freundeskreis ist das unkompliziert. Wenn du die App öffentlich bewirbst, brauchst du ein Impressum und eine Datenschutzerklärung (DSGVO).
+- Die App ersetzt keine ärztliche Beratung. Bei Schmerzen bitte zum Arzt oder Physio.
+
+## Technik
+Reines HTML/CSS/JavaScript ohne Build-Schritt. Daten liegen in `localStorage`, Sync und Freunde laufen über Supabase (supabase-js 2.118.0 liegt in `vendor/`, MIT-Lizenz). Der Service Worker sorgt für den Offline-Betrieb.
