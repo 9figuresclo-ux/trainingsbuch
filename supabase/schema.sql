@@ -128,6 +128,16 @@ drop policy if exists "stats ändern" on public.weekly_stats;
 create policy "stats ändern" on public.weekly_stats for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 -- ai_usage: keine Policies → nur die Edge Function (Service Role) hat Zugriff
 
+-- Tabellen-Rechte ausdrücklich vergeben (Supabase gibt neue Tabellen nicht mehr automatisch frei)
+revoke all on public.profiles, public.user_state, public.friendships, public.feed, public.weekly_stats, public.ai_usage from anon, authenticated;
+grant select, update (display_name) on public.profiles to authenticated;
+grant select, insert, update, delete on public.user_state to authenticated;
+grant select on public.friendships to authenticated;
+grant select, insert, delete on public.feed to authenticated;
+grant select, insert, update on public.weekly_stats to authenticated;
+revoke execute on function public.add_friend(text), public.remove_friend(uuid), public.is_friend(uuid) from public, anon;
+
 grant execute on function public.add_friend(text) to authenticated;
 grant execute on function public.remove_friend(uuid) to authenticated;
 grant execute on function public.is_friend(uuid) to authenticated;
+grant all on public.profiles, public.user_state, public.friendships, public.feed, public.weekly_stats, public.ai_usage to service_role;

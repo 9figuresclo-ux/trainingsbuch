@@ -1,5 +1,5 @@
 /* Trainingsbuch – Service Worker: App offline verfügbar machen */
-const VERSION = 'tb-1.0.1';
+const VERSION = 'tb-1.0.2';
 const SHELL = ['./', 'index.html', 'css/app.css', 'config.js', 'js/data.js', 'js/coach.js', 'js/cloud.js', 'js/app.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
