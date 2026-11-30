@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const D = window.TBData, C = window.TBCoach, Cl = window.TBCloud;
-  const VERSION = '1.0.0';
+  const VERSION = '1.0.1';
   const KEY = 'trainingsbuch.v1';
   const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
