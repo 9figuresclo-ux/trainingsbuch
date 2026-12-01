@@ -1,11 +1,11 @@
-/* Trainingsbuch – Klemmbrett im Gym: Kreideweiß, Eisen-Schwarz, Bumper-Rot */
+/* Triple 4 – Basis-Layout (Design „Midnight“ am Ende der Datei) */
 :root{--bg:#f5f4f0;--card:#fff;--ink:#141414;--mute:#5d6066;--line:#e1dfd8;--red:#e2392b;--redsoft:#fde6e2;--ok:#18744a;--oksoft:#e2f3e9;--warn:#9a5b00;--warnsoft:#fff1d6;--chip:#efede7;--bar:#141414;--barink:#f3f1ea;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:dark){:root{--bg:#101112;--card:#1a1b1d;--ink:#f1efe9;--mute:#a3a6ab;--line:#2c2e31;--redsoft:#3a1815;--ok:#5fd39a;--oksoft:#14301f;--warn:#f5b84a;--warnsoft:#33270f;--chip:#25262a;--bar:#0a0a0b}}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(76px + var(--safe-b))}
-h1,h2,h3,.num,.big{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(76px + var(--safe-b))}
+h1,h2,h3,.num,.big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
 h2{font-size:30px;margin:6px 0 4px}h3{font-size:22px}
 p{margin:6px 0}
 a{color:var(--red)}
@@ -40,7 +40,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .btn[disabled]{opacity:.55;cursor:default}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 -2px 12px;scroll-snap-type:x proximity}
 .chips button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 14px;min-height:52px;text-align:left;font:inherit;cursor:pointer}
-.chips button b{display:block;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:18px;line-height:1.1}
+.chips button b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:18px;line-height:1.1}
 .chips button small{color:var(--mute);font-size:13px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips button[aria-pressed=true] small{color:inherit;opacity:.8}
@@ -114,7 +114,7 @@ tr.me td{background:var(--chip);font-weight:700}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .badge{border-radius:12px;padding:10px;background:var(--chip);opacity:.55}
 .badge.on{opacity:1;background:var(--oksoft)}
-.badge b{display:block;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:19px}
+.badge b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:19px}
 .badge small{color:var(--mute);font-size:13px}
 .ai{white-space:pre-wrap;background:var(--chip);border-radius:10px;padding:12px;font-size:15px;margin-top:10px}
 .plday{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--card)}
@@ -162,3 +162,50 @@ tr.me td{background:var(--chip);font-weight:700}
 .scanbox .aim{position:absolute;left:12%;right:12%;top:35%;bottom:35%;border:3px solid var(--red);border-radius:10px;box-shadow:0 0 0 999px #0006}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.set{grid-template-columns:54px minmax(0,1fr) 12px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* ===== Design „Midnight“: dunkel, Neon-Lime, schwebende Glas-Navigation ===== */
+:root{color-scheme:dark;--bad:#FF6B6B;--badsoft:rgba(255,107,107,.14);--bg:#09090B;--card:#141417;--ink:#F4F4F5;--mute:#8E8E98;--line:#25252B;--red:#C6F432;--redsoft:rgba(198,244,50,.12);--ok:#4ADE80;--oksoft:rgba(74,222,128,.13);--warn:#FBBF24;--warnsoft:rgba(251,191,36,.13);--chip:#1D1D22;--bar:rgba(9,9,11,.72);--barink:#F4F4F5}
+body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.011em;padding-bottom:calc(100px + var(--safe-b))}
+h1,h2,h3,.num,.big,.chips button b,.badge b,.sched b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.025em}
+.appbar{background:var(--bar);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border-bottom:1px solid var(--line)}
+.appbar h1{font-size:28px}
+.card,.ex,.kpi,.plday{border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,#17171B,#111114)}
+.ex.add{border-style:dashed}.ex.cardio{border-left:1px solid var(--line);box-shadow:inset 3px 0 0 var(--ok)}
+.btn{border-radius:999px;background:var(--red);color:#0A0A0A}
+.btn.g{background:var(--chip);color:var(--ink)}.btn.o{border-color:var(--line)}
+input,textarea,select{background:#0F0F12;border-color:var(--line);border-radius:14px}
+.chips button{border-radius:16px;background:var(--card);border-color:var(--line)}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#0A0A0A}
+.seg{border-radius:14px}.seg button{border-radius:11px}.seg button[aria-pressed=true]{background:#2A2A31;box-shadow:none}
+.pill{border-radius:999px}.pill.up{color:#0A0A0A;background:var(--red)}
+.tag{border-radius:999px;background:#202026}
+.num{color:var(--red)}
+.banner{border-radius:24px;background:linear-gradient(135deg,#C6F432,#5EE38A);color:#0A0A0A}
+.banner.warn{background:linear-gradient(135deg,#2A2410,#1B1A12);color:var(--ink);border:1px solid #4a3d12}
+.tabbar{left:12px;right:12px;bottom:calc(10px + var(--safe-b));padding-bottom:0;border-radius:26px;background:rgba(22,22,26,.78);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid #2C2C33;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.tabbar a{min-height:58px}.tabbar a[aria-current=page]{color:var(--red)}
+.save{bottom:calc(84px + var(--safe-b))}.toast{bottom:calc(104px + var(--safe-b));border-radius:999px}
+.sheet{background:#101013;border-top:1px solid var(--line)}
+.ring{background:conic-gradient(var(--red) calc(var(--p)*1%),#25252B 0)}.ring span{background:#141417}
+.track{background:#232329}.track i.pp{background:var(--red)}.track i.cc{background:#7DD3FC}.track i.ff{background:#F472B6}.track i.ww{background:#60A5FA}
+.dot{background:#2C2C33;color:var(--ink)}.dot.a{background:var(--red);color:#0A0A0A}
+.bars i{background:#3A3A42}.bars div.cur i{background:var(--red)}
+.rep li{background:var(--card);border:1px solid var(--line);border-left-width:4px}
+.entry{border-color:var(--line)}
+/* Warnfarbe getrennt vom Akzent */
+.bad,.sum .big.bad{color:var(--bad)}.mini.del{color:var(--bad)}
+.btn.danger{background:var(--bad);color:#fff}
+.tag.a{background:var(--redsoft);color:var(--red)}
+.pill.warn{background:var(--warnsoft);color:var(--warn)}
+.checks label{background:#1D1D22}
+.badge.on{background:var(--oksoft)}.badge{background:#17171B}
+.celebrate .big{color:var(--red)}
+.hero .brand{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.04em;font-size:clamp(56px,16vw,84px);line-height:.9;color:var(--red);margin:4px 0 8px}
+.hero svg{color:var(--ink)}
+a{color:var(--red)}
+.scanbox .aim{border-color:var(--red)}
+.empty{border-color:var(--line)}
+/* Kontrast für Knöpfe auf Karten */
+.card .btn.g,.sheet .btn.g,.plday .btn.g{background:#26262D}
+.card.flat{background:#1B1B20;border:1px solid var(--line)}
+.card .btn.o,.sheet .btn.o{border-color:#34343C}

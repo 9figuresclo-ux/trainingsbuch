@@ -1,4 +1,4 @@
-/* Trainingsbuch – Muskeln, Übungsbibliothek, Plan-Vorlagen */
+/* Triple 4 – Muskeln, Übungsbibliothek, Plan-Vorlagen */
 (function (root) {
   'use strict';
 

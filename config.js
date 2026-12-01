@@ -1,4 +1,4 @@
-/* Trainingsbuch – Konfiguration
+/* Triple 4 – Konfiguration
    Ohne Einträge läuft die App komplett lokal auf jedem Handy (kein Login, keine Freunde-Funktion).
    Für Konten, Freunde & Sync: Supabase-Projekt anlegen (siehe README) und hier eintragen.
    Der "anon public" Key ist dafür gedacht, im Browser zu stehen – die Daten schützt die Datenbank (Row Level Security). */

@@ -1,4 +1,4 @@
-/* Trainingsbuch – eingebaute Grundnahrungsmittel (Richtwerte pro 100 g bzw. 100 ml)
+/* Triple 4 – eingebaute Grundnahrungsmittel (Richtwerte pro 100 g bzw. 100 ml)
    Format: [Name, kcal, Eiweiß, Kohlenhydrate, Fett, Kategorie, Portion-g, Portion-Name, Einheit] */
 (function (root) {
   'use strict';

@@ -1,4 +1,4 @@
-// Trainingsbuch – KI-Coach (Supabase Edge Function)
+// Triple 4 – KI-Coach (Supabase Edge Function)
 // Ruft Google Gemini (kostenloses Kontingent) auf. Der API-Key bleibt auf dem Server.
 // Secrets setzen:  GEMINI_API_KEY (Pflicht), GEMINI_MODEL (optional), AI_DAILY_LIMIT (optional, Standard 5)
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";

@@ -1,4 +1,4 @@
-/* Trainingsbuch – Konten, Sync & Freunde über Supabase (optional) */
+/* Triple 4 – Konten, Sync & Freunde über Supabase (optional) */
 (function (root) {
   'use strict';
   const cfg = root.TB_CONFIG || {};

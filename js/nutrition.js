@@ -1,4 +1,4 @@
-/* Trainingsbuch – Ernährungs-Logik: Ziele, Tagebuch, Suche, Open Food Facts, Gewichtstrend, smarte Anpassung */
+/* Triple 4 – Ernährungs-Logik: Ziele, Tagebuch, Suche, Open Food Facts, Gewichtstrend, smarte Anpassung */
 (function (root) {
   'use strict';
   const F = root.TBFoods || (typeof require !== 'undefined' ? require('./foods.js') : null);

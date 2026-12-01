@@ -1,4 +1,4 @@
--- Trainingsbuch – Datenbank für Konten, Sync und Freunde
+-- Triple 4 – Datenbank für Konten, Sync und Freunde
 -- In Supabase: SQL Editor → New query → alles einfügen → Run
 
 -- Profile (Name + Freundescode)

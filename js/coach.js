@@ -1,4 +1,4 @@
-/* Trainingsbuch – Smart-Coach: Steigerung, Cardio, Plateau, Deload, PRs, Serien, Abzeichen, Report */
+/* Triple 4 – Smart-Coach: Steigerung, Cardio, Plateau, Deload, PRs, Serien, Abzeichen, Report */
 (function (root) {
   'use strict';
   const D = root.TBData || (typeof require !== 'undefined' ? require('./data.js') : null);

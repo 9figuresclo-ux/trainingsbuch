@@ -1,8 +1,8 @@
-/* Trainingsbuch – App */
+/* Triple 4 – App */
 (function () {
   'use strict';
   const D = window.TBData, C = window.TBCoach, Cl = window.TBCloud, NU = window.TBNutrition;
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const KEY = 'trainingsbuch.v1';
   const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -61,7 +61,7 @@
   function wizDefaults() { return { days: 5, level: 'fort', goal: 'muskel', cardio: '0', cardioType: 'incline-walk', step: 0, pick: null }; }
   function renderStart() {
     if (U.start === 0 && !(S.profile && S.profile.name)) {
-      return `<section class="hero"><h2>Dein Training.<br>Smart getrackt.</h2>
+      return `<section class="hero"><div class="brand">Triple 4</div><h2>Training &amp; Ernährung.<br>Smart getrackt.</h2>
       ${heroSvg()}
       <p class="lead">Plan wählen, Sätze eintragen, und der Coach sagt dir, wann du steigern kannst – für Kraft und Cardio.</p>
       <label class="f">Wie heißt du?<input id="stName" autocomplete="given-name" maxlength="40" placeholder="Vorname"></label>
@@ -72,7 +72,7 @@
   }
   function heroSvg() {
     return `<svg viewBox="0 0 420 120" aria-hidden="true"><rect x="0" y="54" width="420" height="12" rx="6" fill="currentColor" opacity=".9"/>
-      ${[30, 64, 316, 350].map((x, i) => `<rect x="${x}" y="${i % 3 === 0 ? 10 : 22}" width="${i % 3 === 0 ? 30 : 24}" height="${i % 3 === 0 ? 100 : 76}" rx="6" fill="${i % 3 === 0 ? '#e2392b' : 'currentColor'}"/>`).join('')}
+      ${[30, 64, 316, 350].map((x, i) => `<rect x="${x}" y="${i % 3 === 0 ? 10 : 22}" width="${i % 3 === 0 ? 30 : 24}" height="${i % 3 === 0 ? 100 : 76}" rx="6" fill="${i % 3 === 0 ? 'var(--red)' : 'currentColor'}" style="fill:${i % 3 === 0 ? 'var(--red)' : 'currentColor'}"/>`).join('')}
       <rect x="100" y="48" width="14" height="24" rx="3" fill="currentColor"/><rect x="306" y="48" width="14" height="24" rx="3" fill="currentColor"/>
       <text x="210" y="40" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24" fill="currentColor">+2,5 KG</text></svg>`;
   }
@@ -128,7 +128,7 @@
     const dl = C.deloadAdvice(S);
     const deload = !!S.settings.deload;
     let banner = '';
-    if (U.installEvt && !S.installHint) banner += `<div class="banner"><h3>Als App installieren</h3><p>Trainingsbuch auf den Home-Bildschirm – startet wie eine echte App, auch offline.</p><div class="row"><button class="btn" data-act="install">Installieren</button><button class="btn g s" data-act="hideInstall">Später</button></div></div>`;
+    if (U.installEvt && !S.installHint) banner += `<div class="banner"><h3>Als App installieren</h3><p>Triple 4 auf den Home-Bildschirm – startet wie eine echte App, auch offline.</p><div class="row"><button class="btn" data-act="install">Installieren</button><button class="btn g s" data-act="hideInstall">Später</button></div></div>`;
     if (deload) banner += `<div class="banner warn"><h3>Deload-Woche aktiv</h3><p>Weniger Sätze, ~10 % leichter. Die Vorschläge sind schon angepasst.</p><button class="btn g s" data-act="deloadOff">Deload beenden</button></div>`;
     else if (dl.due) banner += `<div class="banner warn"><h3>Zeit für eine Deload-Woche</h3><p>${esc(dl.why.join(', '))}.</p><div class="row"><button class="btn" data-act="deloadOn">Deload starten</button><a class="btn g s" href="#coach">Mehr im Coach</a></div></div>`;
     if (S.pendingInvite && Cl.enabled && !Cl.user) banner += `<div class="banner"><h3>Einladung erhalten</h3><p>Melde dich an, um deinen Freund hinzuzufügen.</p><a class="btn" href="#freunde">Zu Freunde</a></div>`;
@@ -243,7 +243,7 @@
       <div class="kpi"><small>Volumen diese Woche</small><span class="big">${fmt(Math.round(wvol / 100) / 10)} t</span></div></div>
       <div class="card"><b>Volumen pro Woche</b> <span class="note">(kg × Wdh, letzte 8 Wochen)</span>
       <div class="bars">${wv.map((x, i) => `<div class="${i === 7 ? 'cur' : ''}" title="${fmt(Math.round(x.v))} kg · ${x.n} Einheiten"><span>${x.n || ''}</span><span class="col"><i style="height:${Math.round(x.v / mx * 100)}%"></i></span><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}.</span></div>`).join('')}</div>
-      <p class="note">Zahl über dem Balken = Einheiten. Roter Balken = diese Woche.</p></div>` + Es.progressCard();
+      <p class="note">Zahl über dem Balken = Einheiten. Grüner Balken = diese Woche.</p></div>` + Es.progressCard();
     const keys = [...new Set(S.sessions.flatMap(s => (s.ex || []).map(x => x.k)))];
     if (!keys.length) return html + '<div class="empty">Sobald du dein erstes Training speicherst, siehst du hier deine Steigerungen.</div>';
     const ov = keys.map(k => { const sr = series(k), m = metricOf(sr), a = sr[0][m], b = sr[sr.length - 1][m]; return { k, n: sr.length, a, b, m, p: a ? (b - a) / a * 100 : 0, last: sr[sr.length - 1].date }; })
@@ -275,6 +275,7 @@
     return html;
   }
   let ro = null;
+  const acc = () => getComputedStyle(document.documentElement).getPropertyValue('--red').trim() || '#C6F432';
   function drawChart() {
     const s = $('#chart'); if (!s || !U.chart) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
     const { sr, m } = U.chart; const vals = sr.flatMap(x => m === 'e1' ? [x.e1, x.top] : [x[m]]);
@@ -286,7 +287,7 @@
     const line = (f, c, dash) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="5 5" opacity=".5"' : ''} points="${sr.map((x, i) => X(i) + ',' + Y(x[f])).join(' ')}"/>` + sr.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[f])}" r="${dash ? 3 : 4}" fill="${c}" ${dash ? 'opacity=".5"' : ''}><title>${esc(short(x.date))}: ${fmt(Math.round(x[f] * 10) / 10)}</title></circle>`).join('');
     const ticks = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ink}" opacity=".12"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${ink}" opacity=".6">${fmt(Math.round(v))}</text>`).join('');
     const xl = `<text x="${X(0)}" y="${H - 6}" font-size="12" fill="${ink}" opacity=".6" text-anchor="${sr.length < 2 ? 'middle' : 'start'}">${esc(short(sr[0].date))}</text>` + (sr.length > 1 ? `<text x="${X(sr.length - 1)}" y="${H - 6}" font-size="12" fill="${ink}" opacity=".6" text-anchor="end">${esc(short(sr[sr.length - 1].date))}</text>` : '');
-    s.innerHTML = ticks + xl + (m === 'e1' ? line('top', ink, 1) + line('e1', '#e2392b') : line(m, '#e2392b'));
+    s.innerHTML = ticks + xl + (m === 'e1' ? line('top', ink, 1) + line('e1', acc()) : line(m, acc()));
   }
 
   // =====================================================================
@@ -426,7 +427,7 @@
   async function sharePlan() {
     const code = await encodePlan(S.plan);
     const url = location.origin + location.pathname + '?plan=' + code;
-    share('Trainingsplan: ' + S.plan.name, 'Mein Trainingsplan „' + S.plan.name + '“ fürs Trainingsbuch:', url);
+    share('Trainingsplan: ' + S.plan.name, 'Mein Trainingsplan „' + S.plan.name + '“ für Triple 4:', url);
   }
 
   // =====================================================================
@@ -522,7 +523,7 @@
       <div class="row"><button class="btn g s" data-act="export">Backup herunterladen</button><label class="btn g s" style="cursor:pointer">Backup laden<input id="impFile" type="file" accept=".json,application/json" class="sr"></label></div></div>
       <div class="card flat"><b>Daten löschen</b><p class="note">Löscht alle Trainings und den Plan auf diesem Gerät${Cl.user ? ' (dein Konto bleibt bestehen)' : ''}.</p><button class="btn o s" data-act="wipe">Alles löschen</button></div>
       <button class="btn w" data-act="setSave">Speichern</button>
-      <p class="note" style="text-align:center;margin-top:10px">Trainingsbuch ${VERSION}</p>`;
+      <p class="note" style="text-align:center;margin-top:10px">Triple 4 ${VERSION}</p>`;
   }
   function importData(obj) {
     let sessions = [], full = null;
@@ -556,7 +557,7 @@
     $('#tabbar').hidden = needStart;
     document.body.style.paddingBottom = needStart ? '24px' : '';
     document.querySelectorAll('#tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.v === view ? 'page' : 'false'));
-    const titles = { start: 'Trainingsbuch', heute: 'Training', essen: 'Ernährung', fortschritt: 'Fortschritt', coach: 'Coach', plan: 'Plan', freunde: 'Freunde' };
+    const titles = { start: 'Triple 4', heute: 'Training', essen: 'Ernährung', fortschritt: 'Fortschritt', coach: 'Coach', plan: 'Plan', freunde: 'Freunde' };
     $('#title').textContent = titles[view];
     const tw = thisWeek().length, tgt = S.plan ? S.plan.days.length : 0, st = S.plan ? C.streak(S.sessions, tgt) : 0;
     $('#hstat').textContent = view === 'essen' ? Es.status() : S.plan ? tw + '/' + tgt + ' diese Woche' + (st ? ' · Serie ' + st : '') : '';
@@ -642,7 +643,7 @@
         const vals = {}; (s.ex || []).forEach(x => { const pe = d.ex.find(y => y.k === x.k); if (!pe) return; vals[pe.id] = x.cardio ? { cardio: { min: String(x.cardio.min), km: x.cardio.km ? de(x.cardio.km) : '', lvl: de(x.cardio.lvl) }, feel: x.feel } : { s: x.s.map(y => ({ kg: y.kg ? de(y.kg) : '', r: String(y.r) })), feel: x.feel }; });
         S.draft = { day: s.day, date: s.date, note: s.note || '', vals, editId: s.id }; persist(); go('heute'); break; }
       case 'delS': if (b.dataset.armed) { S.sessions = S.sessions.filter(s => s.id !== b.dataset.id); S.prLog = (S.prLog || []).filter(p => p.sid !== b.dataset.id); S.deleted = (S.deleted || []).concat([b.dataset.id]).slice(-3000); save(); if (Cl.user) cloudSafe(pushWeek); toast('Gelöscht.'); render(); }
-        else { b.dataset.armed = 1; b.textContent = 'Wirklich löschen?'; b.classList.remove('g'); setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Löschen'; b.classList.add('g'); } }, 3500); } break;
+        else { b.dataset.armed = 1; b.textContent = 'Wirklich löschen?'; b.classList.remove('g'); b.classList.add('danger'); setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Löschen'; b.classList.add('g'); b.classList.remove('danger'); } }, 3500); } break;
       // Coach
       case 'askAI': askAI(); break;
       case 'aiCopy': toast((await copy(aiText())) ? 'Analyse-Text kopiert.' : 'Kopieren nicht möglich.'); break;
@@ -663,8 +664,8 @@
       case 'authMode': U.authMode = b.dataset.val; render(); break;
       case 'resetPw': { const m = $('#auMail').value.trim(); if (!m) { toast('Erst E-Mail eingeben.'); return; } try { await Cl.resetPw(m); toast('E-Mail zum Zurücksetzen gesendet.'); } catch (err) { toast(err.message); } break; }
       case 'logout': await Cl.signOut(); U.board = U.feed = U.friends = null; toast('Abgemeldet. Deine Daten bleiben auf dem Gerät.'); render(); break;
-      case 'invite': { const c = Cl.profile && Cl.profile.friend_code; share('Trainingsbuch', 'Trainier mit mir im Trainingsbuch! Mein Code: ' + c, appUrl() + '?invite=' + encodeURIComponent(c)); break; }
-      case 'shareApp': share('Trainingsbuch', 'Kostenlose Trainings-App mit Coach:', appUrl()); break;
+      case 'invite': { const c = Cl.profile && Cl.profile.friend_code; share('Triple 4', 'Trainier mit mir bei Triple 4! Mein Code: ' + c, appUrl() + '?invite=' + encodeURIComponent(c)); break; }
+      case 'shareApp': share('Triple 4', 'Kostenlose Trainings-App mit Coach:', appUrl()); break;
       case 'rename': modal(`<h3>Anzeigename</h3><input id="rnName" maxlength="40" value="${esc((Cl.profile && Cl.profile.display_name) || '')}"><button class="btn w" style="margin-top:10px" data-act="rnSave">Speichern</button>`); break;
       case 'rnSave': { const n = $('#rnName').value.trim(); if (!n) return; try { await Cl.setName(n); closeModal(); render(); } catch (err) { toast(err.message); } break; }
       case 'addFriend': { const c = $('#frCode').value.trim(); if (c.length < 4) { toast('Code eingeben.'); return; } try { const n = await Cl.addFriend(c); toast('Du bist jetzt mit ' + n + ' befreundet!'); loadFriends(); } catch (err) { toast(err.message); } break; }
@@ -673,8 +674,8 @@
       // Einstellungen
       case 'settings': modal(settingsModal()); break;
       case 'setSave': { S.profile = Object.assign({}, S.profile, { name: $('#setName').value.trim().slice(0, 40) }); S.profileUpdated = Date.now(); S.settings.cardioGoal = +$('#setCardio').value; S.settingsUpdated = Date.now(); save(); closeModal(); render(); toast('Gespeichert.'); break; }
-      case 'export': { const blob = new Blob([JSON.stringify(Object.assign({}, S, { draft: null }), null, 1)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'trainingsbuch-backup-' + today() + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); break; }
-      case 'wipe': if (b.dataset.armed) { const keepInvite = S.pendingInvite; S = fresh(); S.pendingInvite = keepInvite; persist(); closeModal(); U.start = 0; go('heute'); toast('Alle Daten auf diesem Gerät gelöscht.'); } else { b.dataset.armed = 1; b.textContent = 'Wirklich alles löschen?'; b.classList.remove('o'); } break;
+      case 'export': { const blob = new Blob([JSON.stringify(Object.assign({}, S, { draft: null }), null, 1)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'triple4-backup-' + today() + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); break; }
+      case 'wipe': if (b.dataset.armed) { const keepInvite = S.pendingInvite; S = fresh(); S.pendingInvite = keepInvite; persist(); closeModal(); U.start = 0; go('heute'); toast('Alle Daten auf diesem Gerät gelöscht.'); } else { b.dataset.armed = 1; b.textContent = 'Wirklich alles löschen?'; b.classList.remove('o'); b.classList.add('danger'); } break;
     }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
@@ -707,7 +708,7 @@
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js').then(reg => {
-        reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { modal('<h3>Update verfügbar</h3><p>Eine neue Version des Trainingsbuchs ist da.</p><button class="btn w" data-act="reload">Jetzt aktualisieren</button>'); } }); });
+        reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { modal('<h3>Update verfügbar</h3><p>Eine neue Version von Triple 4 ist da.</p><button class="btn w" data-act="reload">Jetzt aktualisieren</button>'); } }); });
       }).catch(() => {});
       let reloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });

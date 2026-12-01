@@ -1,4 +1,4 @@
-/* Trainingsbuch – Ernährungs-Tab (Tagebuch, Suche, Barcode, Wasser, Gewicht) */
+/* Triple 4 – Ernährungs-Tab (Tagebuch, Suche, Barcode, Wasser, Gewicht) */
 (function (root) {
   'use strict';
   const N = root.TBNutrition, F = root.TBFoods;
@@ -276,7 +276,7 @@
       const ink = getComputedStyle(document.body).color;
       const ticks = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ink}" opacity=".12"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${ink}" opacity=".6">${fmt(r1(v))}</text>`).join('');
       const dots = sm.map(x => `<circle cx="${Xp(x)}" cy="${Y(x.kg)}" r="3" fill="${ink}" opacity=".45"><title>${esc(X.short(x.date))}: ${fmt(x.kg)} kg</title></circle>`).join('');
-      const line = `<polyline fill="none" stroke="#e2392b" stroke-width="2.5" points="${sm.map(x => Xp(x) + ',' + Y(x.avg)).join(' ')}"/>`;
+      const line = `<polyline fill="none" style="stroke:var(--red)" stroke-width="2.5" points="${sm.map(x => Xp(x) + ',' + Y(x.avg)).join(' ')}"/>`;
       const xl = `<text x="${L}" y="${H - 6}" font-size="12" fill="${ink}" opacity=".6">${esc(X.short(sm[0].date))}</text><text x="${W - R}" y="${H - 6}" font-size="12" fill="${ink}" opacity=".6" text-anchor="end">${esc(X.short(sm[sm.length - 1].date))}</text>`;
       s.innerHTML = ticks + xl + dots + line;
     }

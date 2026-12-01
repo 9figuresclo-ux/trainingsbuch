@@ -1,4 +1,4 @@
-# Trainingsbuch – Smart Gym Tracker
+# Triple 4 – Smart Gym Tracker
 
 Kostenlose Web-App (PWA) zum Installieren auf dem Handy. Damit trackst du Sätze, Gewichte und Cardio. Ein smarter Coach sagt dir, wann du steigern sollst, erkennt Plateaus und empfiehlt Deload-Wochen. Dazu kommen Rekorde, Serien, Abzeichen und optional Freunde mit Rangliste und Feed.
 
@@ -89,4 +89,4 @@ Markenprodukte und Barcodes kommen aus [Open Food Facts](https://world.openfoodf
 - Die App ersetzt keine ärztliche Beratung. Bei Schmerzen bitte zum Arzt oder Physio.
 
 ## Technik
-Reines HTML/CSS/JavaScript ohne Build-Schritt. Daten liegen in `localStorage`, Sync und Freunde laufen über Supabase (supabase-js 2.118.0 liegt in `vendor/`, MIT-Lizenz). Der Service Worker sorgt für den Offline-Betrieb.
+Reines HTML/CSS/JavaScript ohne Build-Schritt. Design „Midnight“; die Schriften Inter und Space Grotesk liegen lokal in `fonts/` (OFL-Lizenz), es werden keine Google-Server angefragt. Daten liegen in `localStorage`, Sync und Freunde laufen über Supabase (supabase-js 2.118.0 liegt in `vendor/`, MIT-Lizenz). Der Service Worker sorgt für den Offline-Betrieb.
