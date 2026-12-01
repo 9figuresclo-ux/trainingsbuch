@@ -10,12 +10,14 @@ Kostenlose Web-App (PWA) zum Installieren auf dem Handy. Damit trackst du Sätze
 | **Coach** | Wochenreport, Plateau-Erkennung, Deload-Empfehlung und -Modus, Muskel-Check (jeder Muskel 2×/Woche?), Abzeichen. KI-Analyse kostenlos über Claude/ChatGPT oder eingebaut über Gemini. |
 | **Fortschritt** | Volumen pro Woche, Verlauf pro Übung (geschätztes 1RM, Wdh oder Cardio-Minuten), Übersicht aller Übungen in %, Verlauf zum Bearbeiten und Löschen. |
 | **Plan** | Bewährte Vorlagen (2–6 Tage) mit Assistent, Ugurs 5-Tage-Plan, Editor mit über 50 Übungen und eigenen Übungen, Plan als Link teilen. |
+| **Essen** | Ernährungstagebuch wie MyFitnessPal: Frühstück, Mittag, Abend, Snacks. Über 130 eingebaute Grundnahrungsmittel, Markenprodukte über Open Food Facts, **Barcode-Scanner** (Live-Kamera oder Foto), eigene Lebensmittel, Schnelleintrag, „wie gestern“, Wasser, Körpergewicht. Kalorien- und Makroziele werden berechnet (Mifflin-St-Jeor) und anhand deines echten Gewichtsverlaufs angepasst. |
 | **Freunde** | Konto, Sync zwischen Geräten, Freundescode bzw. Einladungslink, Wochen-Rangliste, Feed (optional, siehe Schritt 3). |
 
 **So steigert der Coach:**
 - **Kraft:** Erreichst du in einem Satz das obere Ende des Wdh-Bereichs, schlägt er dort beim nächsten Mal +2,5 kg vor (bei Kurzhanteln +1–2 kg, bei Beinpresse, Hip Thrust & Co. +5 kg; pro Übung im Plan-Editor einstellbar). Hast du „leicht“ markiert, verdoppelt sich der Schritt. Liegst du zweimal unter dem Bereich, schlägt er ~10 % weniger vor.
 - **Cardio:** Die Dauer steigt um +10 % pro Einheit (bei „leicht“ +20 %), bis die Zieldauer erreicht ist. Danach steigt die Intensität (Stufe, Steigung, km/h). Bei „hart“ bleibt alles gleich.
 - **Plateau:** In den letzten 3 Einheiten kein neuer Bestwert.
+- **Ernährung:** Nach ca. 2 Wochen mit Gewicht (3–4× pro Woche) und Essen (mind. 5 Tage) berechnet der Coach deinen echten Verbrauch: Ø Essen minus Gewichtsveränderung (1 kg ≈ 7.700 kcal). Passt dein Ziel nicht, schlägt er eine Anpassung in Schritten von höchstens 200 kcal vor. Eiweiß bleibt fest.
 - **Deload:** Wird empfohlen nach 8 Wochen am Stück, oder ab 5 Wochen mit mehreren Plateaus, oder wenn viele Übungen sich hart anfühlen. Im Deload-Modus gibt es weniger Sätze und ~10 % weniger Gewicht.
 
 Ohne weitere Einrichtung läuft alles **offline auf dem Handy**, ohne Login. Freunde und KI sind optional.
@@ -76,6 +78,9 @@ Hinweis: Im kostenlosen Gemini-Kontingent darf Google die Anfragen zur Verbesser
 
 ## Updates veröffentlichen
 Dateien auf GitHub ersetzen und in `sw.js` die `VERSION` hochzählen, z. B. `tb-1.0.1`. Die App zeigt dann „Update verfügbar“.
+
+## Lebensmittel-Daten
+Markenprodukte und Barcodes kommen aus [Open Food Facts](https://world.openfoodfacts.org), einer freien Datenbank (Lizenz ODbL). Die Daten werden direkt vom Handy abgefragt. Die Limits gelten pro Nutzer: 100 Produktabrufe und 10 Suchen pro Minute, die App drosselt die Online-Suche selbst. Die eingebauten Grundnahrungsmittel sind Durchschnitts-Richtwerte. Für genaue Werte das Etikett scannen oder abschreiben.
 
 ## Datenschutz
 - Ohne Konto bleiben alle Daten nur auf dem Handy. Mach ab und zu ein Backup (Zahnrad → Backup herunterladen).

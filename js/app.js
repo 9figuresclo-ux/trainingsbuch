@@ -1,8 +1,8 @@
 /* Trainingsbuch – App */
 (function () {
   'use strict';
-  const D = window.TBData, C = window.TBCoach, Cl = window.TBCloud;
-  const VERSION = '1.0.2';
+  const D = window.TBData, C = window.TBCoach, Cl = window.TBCloud, NU = window.TBNutrition;
+  const VERSION = '1.1.0';
   const KEY = 'trainingsbuch.v1';
   const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -15,10 +15,11 @@
   const ago = t => { const m = Math.round((Date.now() - new Date(t).getTime()) / 6e4); if (m < 1) return 'gerade eben'; if (m < 60) return 'vor ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'vor ' + h + ' h'; const d = Math.round(h / 24); return d === 1 ? 'gestern' : 'vor ' + d + ' Tagen'; };
 
   // ---------- Zustand ----------
-  const fresh = () => ({ v: 1, profile: null, plan: null, sessions: [], deleted: [], prLog: [], badges: {}, settings: { deload: false, cardioGoal: 0 }, settingsUpdated: 0, profileUpdated: 0, draft: null });
+  const fresh = () => ({ v: 1, profile: null, plan: null, sessions: [], deleted: [], prLog: [], badges: {}, settings: { deload: false, cardioGoal: 0 }, settingsUpdated: 0, profileUpdated: 0, draft: null, nutrition: { setup: null, goals: null, goalsUpdated: 0, days: {}, weights: [], custom: [], recent: [] } });
   let S = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) { /* leer */ }
   let storageOk = true;
+  let Es = null;
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; toast('Speichern auf dem Gerät fehlgeschlagen – Speicher voll?'); } }
   function save(opts) { persist(); if (!(opts && opts.local)) schedulePush(); }
 
@@ -28,7 +29,7 @@
   // ---------- Hilfen ----------
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
   function modal(html) { $('#mbody').innerHTML = html; $('#modal').hidden = false; const f = $('#mbody').querySelector('input,select,textarea,button'); if (f && !('ontouchstart' in window)) f.focus(); }
-  function closeModal() { $('#modal').hidden = true; $('#mbody').innerHTML = ''; }
+  function closeModal() { if (Es) Es.stopScan(); $('#modal').hidden = true; $('#mbody').innerHTML = ''; }
   const dayById = id => S.plan && S.plan.days.find(d => d.id === id);
   const sortedDays = () => S.plan ? S.plan.days.slice().sort((a, b) => a.wd - b.wd) : [];
   const sessDesc = () => S.sessions.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0)));
@@ -47,11 +48,12 @@
     heute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M3.5 10v4M18 8v8M20.5 10v4M6 12h12"/></svg>',
     fortschritt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>',
     coach: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg>',
+    essen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.8-3.5 7v4H17"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     freunde: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.6.1 4.4 1.7 5 4.4"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>'
   };
-  const TABS = [['heute', 'Heute'], ['fortschritt', 'Fortschritt'], ['coach', 'Coach'], ['plan', 'Plan'], ['freunde', 'Freunde']];
+  const TABS = [['heute', 'Training'], ['essen', 'Essen'], ['fortschritt', 'Fortschritt'], ['coach', 'Coach'], ['plan', 'Plan'], ['freunde', 'Freunde']];
 
   // =====================================================================
   // ONBOARDING & PLAN-ASSISTENT
@@ -241,7 +243,7 @@
       <div class="kpi"><small>Volumen diese Woche</small><span class="big">${fmt(Math.round(wvol / 100) / 10)} t</span></div></div>
       <div class="card"><b>Volumen pro Woche</b> <span class="note">(kg × Wdh, letzte 8 Wochen)</span>
       <div class="bars">${wv.map((x, i) => `<div class="${i === 7 ? 'cur' : ''}" title="${fmt(Math.round(x.v))} kg · ${x.n} Einheiten"><span>${x.n || ''}</span><span class="col"><i style="height:${Math.round(x.v / mx * 100)}%"></i></span><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}.</span></div>`).join('')}</div>
-      <p class="note">Zahl über dem Balken = Einheiten. Roter Balken = diese Woche.</p></div>`;
+      <p class="note">Zahl über dem Balken = Einheiten. Roter Balken = diese Woche.</p></div>` + Es.progressCard();
     const keys = [...new Set(S.sessions.flatMap(s => (s.ex || []).map(x => x.k)))];
     if (!keys.length) return html + '<div class="empty">Sobald du dein erstes Training speicherst, siehst du hier deine Steigerungen.</div>';
     const ov = keys.map(k => { const sr = series(k), m = metricOf(sr), a = sr[0][m], b = sr[sr.length - 1][m]; return { k, n: sr.length, a, b, m, p: a ? (b - a) / a * 100 : 0, last: sr[sr.length - 1].date }; })
@@ -296,7 +298,7 @@
     const have = S.badges || {};
     const aiAvail = Cl.enabled && Cl.ai;
     return `<h2>Coach</h2><p class="lead">Dein Wochenreport – automatisch aus deinen Einträgen berechnet.</p>
-      <ul class="rep">${rep.map(r => `<li class="${r.t}">${esc(r.x)}</li>`).join('')}</ul>
+      <ul class="rep">${rep.concat(Es.coachItems()).map(r => `<li class="${r.t}">${esc(r.x)}${r.adjust ? ` <button class="btn s" style="margin-top:6px" data-e="applyKcal" data-v="${r.adjust}">Auf ${fmt(r.adjust)} kcal anpassen</button>` : ''}</li>`).join('')}</ul>
       <div class="card" style="margin-top:14px"><h3>Erholung & Deload</h3>
       <p class="note">${dl.weeks} Woche(n) am Stück trainiert. Eine Deload-Woche (weniger Sätze, ~10 % leichter) alle 6–8 Wochen hilft, Ermüdung abzubauen.</p>
       ${S.settings.deload ? '<button class="btn" data-act="deloadOff">Deload-Woche beenden</button>' : `<button class="btn ${dl.due ? '' : 'g'}" data-act="deloadOn">Deload-Woche starten</button>`}</div>
@@ -310,9 +312,10 @@
       </tbody></table><p class="note">Zahl = direkte Sätze am Tag. Ziel: jeder Hauptmuskel 2× pro Woche, ca. 10–20 Sätze.</p></div>
       <div class="card"><h3>Abzeichen</h3><div class="badges">${C.BADGES.map(b => `<div class="badge ${have[b[0]] ? 'on' : ''}"><b>${esc(b[1])}</b><small>${esc(b[2])}${have[b[0]] ? ' · ' + esc(short(have[b[0]])) : ''}</small></div>`).join('')}</div></div>`;
   }
+  function aiText() { const t = C.aiPrompt(S); const n = NU.aiSummary(S.nutrition); return n ? t + '\n\n' + n : t; }
   async function askAI() {
     U.aiBusy = true; render();
-    try { const r = await Cl.askAI(C.aiPrompt(S)); U.aiText = r.text + (r.left != null ? '\n\n(Heute noch ' + r.left + ' Analysen frei.)' : ''); }
+    try { const r = await Cl.askAI(aiText()); U.aiText = r.text + (r.left != null ? '\n\n(Heute noch ' + r.left + ' Analysen frei.)' : ''); }
     catch (e) { U.aiText = null; toast(e.message); }
     U.aiBusy = false; render();
   }
@@ -453,7 +456,7 @@
     const wk = C.weekKey(new Date());
     const names = { [Cl.user.id]: (p.display_name || 'Du') + ' (du)' }; (U.friends || []).forEach(f => { names[f.id] = f.display_name; });
     const board = (U.board || []).slice().sort((a, b) => b.sessions - a.sessions || b.volume - a.volume);
-    const feedTxt = f => { const x = f.payload || {}; if (f.kind === 'workout') return 'hat ' + (x.day || 'trainiert') + ' trainiert · ' + (x.sets || 0) + ' Sätze' + (x.vol ? ' · ' + fmt(x.vol) + ' kg' : '') + (x.cardio ? ' · ' + x.cardio + ' min Cardio' : '') + (x.prs && x.prs.length ? ' · Rekorde: ' + x.prs.join(', ') : ''); if (f.kind === 'badge') return 'hat das Abzeichen „' + (x.n || '') + '“ geholt'; return 'neuer Rekord: ' + (x.n || ''); };
+    const feedTxt = f => { const x = f.payload || {}; if (f.kind === 'workout') return 'hat ' + (x.day || 'trainiert') + ' trainiert · ' + (x.sets || 0) + (x.sets === 1 ? ' Satz' : ' Sätze') + (x.vol ? ' · ' + fmt(x.vol) + ' kg' : '') + (x.cardio ? ' · ' + x.cardio + ' min Cardio' : '') + (x.prs && x.prs.length ? ' · Rekorde: ' + x.prs.join(', ') : ''); if (f.kind === 'badge') return 'hat das Abzeichen „' + (x.n || '') + '“ geholt'; return 'neuer Rekord: ' + (x.n || ''); };
     return `<h2>Freunde</h2>
       <div class="card"><div class="row sb"><div><h3>${esc(p.display_name || 'Profil')}</h3><p class="note">${esc(Cl.user.email || '')}</p></div><button class="btn o s" data-act="logout">Abmelden</button></div>
       <p>Dein Freundescode: <b style="font-size:22px;letter-spacing:.08em">${esc(p.friend_code || '…')}</b></p>
@@ -531,6 +534,7 @@
     const ids = new Set(S.sessions.map(s => s.id)); let n = 0;
     clean.forEach(s => { if (!ids.has(s.id)) { S.sessions.push(s); n++; } });
     if (full && full.plan && full.plan.days && !S.plan) S.plan = full.plan;
+    if (full && full.nutrition) S.nutrition = NU.merge(S.nutrition, full.nutrition, S.deleted || []);
     if (full && full.badges) S.badges = Object.assign({}, full.badges, S.badges);
     if (full && Array.isArray(full.prLog)) { const pm = {}; [...full.prLog, ...(S.prLog || [])].forEach(p => { if (p && p.id) pm[p.id] = p; }); S.prLog = Object.values(pm); }
     save(); return n;
@@ -552,14 +556,17 @@
     $('#tabbar').hidden = needStart;
     document.body.style.paddingBottom = needStart ? '24px' : '';
     document.querySelectorAll('#tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.v === view ? 'page' : 'false'));
-    const titles = { start: 'Trainingsbuch', heute: 'Heute', fortschritt: 'Fortschritt', coach: 'Coach', plan: 'Plan', freunde: 'Freunde' };
+    const titles = { start: 'Trainingsbuch', heute: 'Training', essen: 'Ernährung', fortschritt: 'Fortschritt', coach: 'Coach', plan: 'Plan', freunde: 'Freunde' };
     $('#title').textContent = titles[view];
     const tw = thisWeek().length, tgt = S.plan ? S.plan.days.length : 0, st = S.plan ? C.streak(S.sessions, tgt) : 0;
-    $('#hstat').textContent = S.plan ? tw + '/' + tgt + ' diese Woche' + (st ? ' · Serie ' + st : '') : '';
+    $('#hstat').textContent = view === 'essen' ? Es.status() : S.plan ? tw + '/' + tgt + ' diese Woche' + (st ? ' · Serie ' + st : '') : '';
     const app = $('#app');
-    app.innerHTML = ({ start: renderStart, heute: renderHeute, fortschritt: renderFortschritt, coach: renderCoach, plan: renderPlan, freunde: renderFreunde })[view]();
+    app.innerHTML = ({ start: renderStart, heute: renderHeute, essen: Es.render, fortschritt: renderFortschritt, coach: renderCoach, plan: renderPlan, freunde: renderFreunde })[view]();
     if (ro) { ro.disconnect(); ro = null; }
-    if (view === 'fortschritt' && $('#chart')) { if (window.ResizeObserver) { ro = new ResizeObserver(drawChart); ro.observe($('#chart')); } else drawChart(); }
+    if (view === 'fortschritt') {
+      const both = () => { drawChart(); Es.drawWeight(); };
+      if (window.ResizeObserver) { ro = new ResizeObserver(both); ['#chart', '#wchart'].forEach(s => { if ($(s)) ro.observe($(s)); }); } else both();
+    }
   }
 
   // ---------- Eingaben ----------
@@ -569,11 +576,13 @@
     else if (t.dataset.ex && t.dataset.c) { const dr = S.draft; const v = dr.vals[t.dataset.ex] = dr.vals[t.dataset.ex] || {}; v.cardio = v.cardio || {}; v.cardio[t.dataset.c] = t.value; persist(); }
     else if (t.id === 'dNote') { S.draft.note = t.value; persist(); }
     else if (t.id === 'dDate') { S.draft.date = t.value; persist(); }
+    else if (t.id === 'eQ' || t.id === 'eAmt') Es.onInput(t);
     else if (t.id === 'libQ') { const q = t.value; clearTimeout(t._t); t._t = setTimeout(() => { const pos = t.selectionStart; $('#mbody').innerHTML = libModal(t.dataset.d, q); const n = $('#libQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) { /* egal */ } }, 200); }
   });
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'exSel') { U.progEx = t.value; render(); }
+    if (t.id === 'eShot') Es.onChange(t);
+    else if (t.id === 'exSel') { U.progEx = t.value; render(); }
     else if (t.dataset.wizsel) { U.wiz[t.dataset.wizsel] = t.value; render(); }
     else if (t.id === 'planName') { S.plan.name = t.value.trim().slice(0, 60) || S.plan.name; planUpdated(); }
     else if (t.dataset.dayname) { const d = dayById(t.dataset.dayname); d.name = t.value.trim().slice(0, 30) || d.name; planUpdated(); }
@@ -600,6 +609,8 @@
   document.addEventListener('click', async e => {
     const b = e.target.closest('button,[data-act]'); if (!b) return;
     if (b.closest('#modal') && e.target === $('#modal')) { closeModal(); return; }
+    if (b.dataset.e) { Es.onClick(b); return; }
+    if (b.dataset.eseg) { Es.onSeg(b); return; }
     const a = b.dataset.act;
     // Tag wählen
     if (b.dataset.day) { const dr = S.draft; if (b.dataset.day !== dr.day) { const had = Object.keys(dr.vals).length && !dr.editId; S.draft = { day: b.dataset.day, date: dr.date, note: '', vals: {}, editId: null }; persist(); if (had) toast('Anderer Tag gewählt – Eingaben verworfen.'); } render(); return; }
@@ -630,12 +641,12 @@
       case 'editS': { const s = S.sessions.find(x => x.id === b.dataset.id); if (!s) return; const d = dayById(s.day); if (!d) { toast('Dieser Trainingstag existiert im Plan nicht mehr – nur Löschen möglich.'); return; }
         const vals = {}; (s.ex || []).forEach(x => { const pe = d.ex.find(y => y.k === x.k); if (!pe) return; vals[pe.id] = x.cardio ? { cardio: { min: String(x.cardio.min), km: x.cardio.km ? de(x.cardio.km) : '', lvl: de(x.cardio.lvl) }, feel: x.feel } : { s: x.s.map(y => ({ kg: y.kg ? de(y.kg) : '', r: String(y.r) })), feel: x.feel }; });
         S.draft = { day: s.day, date: s.date, note: s.note || '', vals, editId: s.id }; persist(); go('heute'); break; }
-      case 'delS': if (b.dataset.armed) { S.sessions = S.sessions.filter(s => s.id !== b.dataset.id); S.prLog = (S.prLog || []).filter(p => p.sid !== b.dataset.id); S.deleted = (S.deleted || []).concat([b.dataset.id]).slice(-500); save(); if (Cl.user) cloudSafe(pushWeek); toast('Gelöscht.'); render(); }
+      case 'delS': if (b.dataset.armed) { S.sessions = S.sessions.filter(s => s.id !== b.dataset.id); S.prLog = (S.prLog || []).filter(p => p.sid !== b.dataset.id); S.deleted = (S.deleted || []).concat([b.dataset.id]).slice(-3000); save(); if (Cl.user) cloudSafe(pushWeek); toast('Gelöscht.'); render(); }
         else { b.dataset.armed = 1; b.textContent = 'Wirklich löschen?'; b.classList.remove('g'); setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Löschen'; b.classList.add('g'); } }, 3500); } break;
       // Coach
       case 'askAI': askAI(); break;
-      case 'aiCopy': toast((await copy(C.aiPrompt(S))) ? 'Analyse-Text kopiert.' : 'Kopieren nicht möglich.'); break;
-      case 'aiExt': { const txt = C.aiPrompt(S); const okc = await copy(txt); const enc = encodeURIComponent(txt); const base = b.dataset.to === 'claude' ? 'https://claude.ai/new' : 'https://chatgpt.com/'; const url = enc.length < 6000 ? base + '?q=' + enc : base;
+      case 'aiCopy': toast((await copy(aiText())) ? 'Analyse-Text kopiert.' : 'Kopieren nicht möglich.'); break;
+      case 'aiExt': { const txt = aiText(); const okc = await copy(txt); const enc = encodeURIComponent(txt); const base = b.dataset.to === 'claude' ? 'https://claude.ai/new' : 'https://chatgpt.com/'; const url = enc.length < 6000 ? base + '?q=' + enc : base;
         window.open(url, '_blank', 'noopener'); toast(okc ? 'Text kopiert – falls er nicht im Chat steht, einfach einfügen.' : 'Chat geöffnet.'); break; }
       // Plan
       case 'sharePlan': sharePlan(); break;
@@ -667,6 +678,8 @@
     }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+
+  Es = window.TBEssen.init({ S: () => S, save, persist, modal, closeModal, toast, render: () => render(), esc, fmt, num, short, $ });
 
   // =====================================================================
   // START
@@ -702,6 +715,6 @@
     document.addEventListener('click', e => { const b = e.target.closest('[data-act="reload"]'); if (b) navigator.serviceWorker.getRegistration().then(r => { if (r && r.waiting) r.waiting.postMessage('skip'); else location.reload(); }); });
     if (!storageOk) toast('Hinweis: Dieses Gerät erlaubt kein dauerhaftes Speichern.');
   }
-  window.TBApp = { get state() { return S; }, render, importData, decodePlan, encodePlan };
+  window.TBApp = { get state() { return S; }, render, importData, decodePlan, encodePlan, get essen() { return Es; } };
   boot();
 })();

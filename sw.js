@@ -1,6 +1,6 @@
 /* Trainingsbuch – Service Worker: App offline verfügbar machen */
-const VERSION = 'tb-1.0.2';
-const SHELL = ['./', 'index.html', 'css/app.css', 'config.js', 'js/data.js', 'js/coach.js', 'js/cloud.js', 'js/app.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'tb-1.1.0';
+const SHELL = ['./', 'index.html', 'css/app.css', 'config.js', 'js/data.js', 'js/coach.js', 'js/foods.js', 'js/nutrition.js', 'js/essen.js', 'vendor/zxing.min.js', 'js/cloud.js', 'js/app.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)));
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // Datenbank/KI nie aus dem Cache
-  if (/supabase\.co$|supabase\.in$/.test(url.hostname)) return;
+  if (/supabase\.co$|supabase\.in$|openfoodfacts\.org$/.test(url.hostname)) return;
   // Schriften: Cache, dann Netz
   if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     e.respondWith(caches.open('tb-fonts').then(async c => {

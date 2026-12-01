@@ -55,11 +55,12 @@
     const sm = {};
     [...(remote.sessions || []), ...(local.sessions || [])].forEach(s => { if (del.has(s.id)) return; const o = sm[s.id]; if (!o || (s.ts || 0) >= (o.ts || 0)) sm[s.id] = s; });
     out.sessions = Object.values(sm);
-    out.deleted = [...del].slice(-500);
+    out.deleted = [...del].slice(-3000);
     if (remote.plan && (!local.plan || (remote.plan.updated || 0) > (local.plan.updated || 0))) out.plan = remote.plan;
     if ((remote.settingsUpdated || 0) > (local.settingsUpdated || 0)) { out.settings = remote.settings; out.settingsUpdated = remote.settingsUpdated; }
     if ((remote.profileUpdated || 0) > (local.profileUpdated || 0)) { out.profile = remote.profile; out.profileUpdated = remote.profileUpdated; }
     out.badges = Object.assign({}, remote.badges || {}, local.badges || {});
+    if (root.TBNutrition) out.nutrition = root.TBNutrition.merge(local.nutrition, remote.nutrition, [...del]);
     const pm = {}; [...(remote.prLog || []), ...(local.prLog || [])].forEach(p => { pm[p.id] = p; });
     out.prLog = Object.values(pm).filter(p => !del.has(p.sid));
     return out;
